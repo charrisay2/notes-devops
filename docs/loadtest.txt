@@ -1,0 +1,51 @@
+=== Load test 1: qua Internet (Nginx rate limit 15r/s, burst 30) ===
+lenh: hey -z 30s -c 40 https://notes.congsinhvieen.id.vn/api/notes
+Ket qua: 476 x 200, 11565 x 429 (Nginx chan 429 dung thiet ke), avg 0.0998s, p50 0.0953s, p95 0.1204s, p99 0.2341s
+
+=== Load test 2: truc tiep vao app (bo qua Nginx) ===
+lenh: hey -z 30s -c 50 http://172.17.0.1:8081/api/notes
+
+Summary:
+  Total:	30.0350 secs
+  Slowest:	0.1214 secs
+  Fastest:	0.0209 secs
+  Average:	0.0384 secs
+  Requests/sec:	1300.4514
+  
+  Total data:	72415386 bytes
+  Size/request:	1854 bytes
+
+Response time histogram:
+  0.021 [1]	|
+  0.031 [5971]	|■■■■■■■■■■■
+  0.041 [22575]	|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  0.051 [7162]	|■■■■■■■■■■■■■
+  0.061 [2144]	|■■■■
+  0.071 [693]	|■
+  0.081 [298]	|■
+  0.091 [133]	|
+  0.101 [56]	|
+  0.111 [21]	|
+  0.121 [5]	|
+
+
+Latency distribution:
+  10% in 0.0301 secs
+  25% in 0.0323 secs
+  50% in 0.0358 secs
+  75% in 0.0417 secs
+  90% in 0.0498 secs
+  95% in 0.0563 secs
+  99% in 0.0745 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0000 secs, 0.0000 secs, 0.0140 secs
+  DNS-lookup:	0.0000 secs, 0.0000 secs, 0.0000 secs
+  req write:	0.0000 secs, 0.0000 secs, 0.0056 secs
+  resp wait:	0.0383 secs, 0.0176 secs, 0.1213 secs
+  resp read:	0.0000 secs, 0.0000 secs, 0.0056 secs
+
+Status code distribution:
+  [200]	39059 responses
+
+

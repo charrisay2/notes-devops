@@ -31,7 +31,7 @@ echo "$(date -Is) backup OK: $FILE ($SIZE), đang giữ $COUNT bản"
 BOT_TOKEN=$(grep -oP "bot_token: '\K[^']+" "$AM_FILE" 2>/dev/null | head -1 || true)
 if [ -n "${BOT_TOKEN:-}" ]; then
   if curl -sS --max-time 90 -F "chat_id=$CHAT_ID" \
-    -F "caption=Backup notes $(date +%d/%m/%Y %H:%M) — $(basename "$FILE") ($SIZE)" \
+    -F "caption=Backup notes $(date '+%d/%m/%Y %H:%M') — $(basename "$FILE") ($SIZE)" \
     -F "document=@$FILE" \
     "https://api.telegram.org/bot$BOT_TOKEN/sendDocument" >/dev/null; then
     echo "$(date -Is) offsite OK: đã gửi Telegram"

@@ -8,19 +8,21 @@ REL_DIR=/var/www/notes/releases
 CUR=$(basename "$(readlink -f /var/www/notes/current)")
 mapfile -t RELS < <(ls -1dt "$REL_DIR"/*/ | xargs -n1 basename)
 
-if [ "${1:-list}" = "list" ] && [ $# -le 1 ]; then
+show_list() {
   echo "Release hiện tại: $CUR"
   for r in "${RELS[@]}"; do
     if [ "$r" = "$CUR" ]; then echo "  * $r  (đang chạy)"; else echo "    $r"; fi
   done
   echo "Tổng: ${#RELS[@]} bản. Chạy 'notes-rollback' (không tham số) để quay về bản ngay trước."
+}
+
+MODE="${1:-prev}"
+if [ "$MODE" = "list" ]; then
+  show_list
   exit 0
 fi
 
-if [ $# -ge 1 ] && [ "$1" != "list" ]; then
-  TARGET="$1"
-  [ -d "$REL_DIR/$TARGET" ] || { echo "Không có release $TARGET"; exit 1; }
-else
+if [ "$MODE" = "prev" ]; then
   TARGET=""
   for i in "${!RELS[@]}"; do
     if [ "${RELS[$i]}" = "$CUR" ]; then
@@ -28,7 +30,11 @@ else
       break
     fi
   done
-  [ -n "$TARGET" ] || { echo "Không còn bản cũ hơn để rollback (đang ở bản cũ nhất)."; exit 1; }
+  [ -n "$TARGET" ] || { echo "Không còn bản cũ hơn để rollback (đang ở bản cũ nhất)."; show_list; exit 1; }
+else
+  TARGET="$MODE"
+  [ -d "$REL_DIR/$TARGET" ] || { echo "Không có release $TARGET"; show_list; exit 1; }
+  [ "$TARGET" != "$CUR" ] || { echo "Đang chạy đúng bản $TARGET rồi."; exit 0; }
 fi
 
 echo "Rollback: $CUR -> $TARGET"
