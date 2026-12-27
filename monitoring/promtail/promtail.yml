@@ -1,0 +1,19 @@
+# Promtail: đọc log của notes-api từ /var/log/notes/*.log và đẩy vào Loki
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /positions/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: notes-api-logs
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: notes-api
+          service: notes-api
+          __path__: /var/log/notes/*.log

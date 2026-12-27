@@ -1,0 +1,11 @@
+# /etc/logrotate.d/notes — xoay vòng log của notes-api
+/var/log/notes/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0640 notes notes
+}

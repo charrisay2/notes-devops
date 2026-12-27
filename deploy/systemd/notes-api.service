@@ -1,0 +1,30 @@
+[Unit]
+Description=Notes API - So tay ghi chu (Go + Gin + PostgreSQL)
+After=network-online.target postgresql.service docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=notes
+Group=notes
+WorkingDirectory=/var/www/notes
+EnvironmentFile=/var/www/notes/.env
+ExecStart=/var/www/notes/current/server
+Restart=always
+RestartSec=2
+StartLimitIntervalSec=0
+# Thu muc log rieng /var/log/notes (Promtail doc de day vao Loki)
+LogsDirectory=notes
+LogsDirectoryMode=0750
+# Hardening co ban
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadOnlyPaths=/var/www/notes
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

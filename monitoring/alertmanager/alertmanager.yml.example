@@ -1,0 +1,16 @@
+# Mẫu cấu hình Alertmanager — bản thật trên VPS nằm ở /opt/monitoring/alertmanager/alertmanager.yml
+# (có bot_token thật, KHÔNG commit lên git). Thay bot_token/chat_id của bạn vào rồi đặt đúng chỗ.
+route:
+  receiver: telegram
+  group_by: ['alertname']   # gom các alert cùng tên vào 1 tin nhắn
+  group_wait: 15s           # đợi 15s gom alert rồi mới gửi tin đầu
+  group_interval: 1m        # có alert mới / resolved thì gửi sau 1 phút
+  repeat_interval: 3h       # alert chưa xử lý → 3 tiếng nhắc lại 1 lần
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token: '<TELEGRAM_BOT_TOKEN>'
+        chat_id: 7125906892
+        parse_mode: 'HTML'
+        send_resolved: true   # hết sự cố → tự gửi tin "RESOLVED"

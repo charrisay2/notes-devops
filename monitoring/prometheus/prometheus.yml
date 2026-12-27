@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 15s        # 15 giây lấy số liệu 1 lần
+  evaluation_interval: 15s    # 15 giây kiểm tra quy tắc cảnh báo 1 lần
+
+# File chứa các quy tắc cảnh báo
+rule_files:
+  - alert-rules.yml
+
+# Khi quy tắc "cháy" (firing) → đẩy sang Alertmanager
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+# Lấy số liệu từ đâu:
+scrape_configs:
+  - job_name: 'node-exporter'                    # sức khoẻ máy chủ VPS (CPU, RAM, disk...)
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  - job_name: 'demo-api'                         # app demo lab Monitoring (giữ nguyên)
+    static_configs:
+      - targets: ['host.docker.internal:5001']
+
+  - job_name: 'notes-api'                        # app Sổ tay ghi chú — /metrics chỉ nghe nội bộ
+    metrics_path: /metrics
+    static_configs:
+      # notes-api bind 172.17.0.1:8081 (docker0 bridge), container gọi qua host.docker.internal
+      - targets: ['host.docker.internal:8081']

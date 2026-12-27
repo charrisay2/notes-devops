@@ -1,0 +1,94 @@
+# docker-compose.yml — stack giám sát + log tập trung trên VPS (đặt tại /opt/monitoring)
+# File .env cạnh file này chứa GRAFANA_ADMIN_PASSWORD (KHÔNG commit .env lên git)
+services:
+  # ---- Bộ não: thu thập & lưu trữ metrics ----
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    restart: unless-stopped        # tự chạy lại khi crash / khi VPS reboot
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    ports:
+      - "127.0.0.1:9090:9090"      # chỉ nghe nội bộ, KHÔNG mở ra internet
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # để container gọi được app trên VPS (notes-api :8081, demo-api :5001)
+
+  # ---- Mắt trên máy chủ: CPU, RAM, disk, network ----
+  node-exporter:
+    image: prom/node-exporter:v1.8.1
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /:/host:ro,rslave          # đọc số liệu thật của VPS (read-only)
+    command:
+      - --path.rootfs=/host
+    ports:
+      - "127.0.0.1:9100:9100"
+
+  # ---- Màn hình: vẽ dashboard — public qua Nginx HTTPS grafana.congsinhvieen.id.vn ----
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    restart: unless-stopped
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      # Mật khẩu admin lấy từ file .env cạnh file này (không commit .env lên git)
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-DoiMatKhauNay!2026}
+      - GF_SERVER_DOMAIN=grafana.congsinhvieen.id.vn
+      - GF_SERVER_ROOT_URL=https://grafana.congsinhvieen.id.vn/
+      - GF_SECURITY_COOKIE_SECURE=true
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    ports:
+      - "127.0.0.1:3001:3000"      # chỉ nghe nội bộ; KHÔNG mở cổng 3001 ra internet
+
+  # ---- Loa báo động: nhận alert từ Prometheus, gửi Telegram ----
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    restart: unless-stopped
+    volumes:
+      - ./alertmanager:/etc/alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "127.0.0.1:9093:9093"
+
+  # ---- Kho log tập trung (Loki) + bộ gom log (Promtail) ----
+  loki:
+    image: grafana/loki:3.1.1
+    container_name: loki
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - ./loki:/etc/loki
+      - loki-data:/loki
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "127.0.0.1:3100:3100"
+
+  promtail:
+    image: grafana/promtail:3.1.1
+    container_name: promtail
+    restart: unless-stopped
+    volumes:
+      - ./promtail:/etc/promtail
+      - promtail-data:/positions
+      - /var/log/notes:/var/log/notes:ro   # log của notes-api (ghi bởi systemd LogsDirectory)
+    command:
+      - -config.file=/etc/promtail/promtail.yml
+    depends_on:
+      - loki
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  loki-data:
+  promtail-data:

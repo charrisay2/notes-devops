@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules/
+frontend/dist/
+backend/server
+backend/.env
+
+# Logs / hệ điều hành
+*.log
+.DS_Store
+Thumbs.db
