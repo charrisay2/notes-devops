@@ -1,0 +1,66 @@
+enabled
+enabled
+enabled
+---
+● notes-api.service - Notes API - So tay ghi chu (Go + Gin + PostgreSQL)
+     Loaded: loaded (/etc/systemd/system/notes-api.service; enabled; preset: enabled)
+     Active: active (running) since Sun 2026-12-27 22:20:04 +07; 58s ago
+   Main PID: 42895 (server)
+      Tasks: 6 (limit: 2262)
+     Memory: 7.4M (peak: 7.7M)
+        CPU: 97ms
+     CGroup: /system.slice/notes-api.service
+---
+0.0.0.0:80 users:(("nginx",pid=36363,fd=7),("nginx",pid=825,fd=7))
+172.17.0.1:8081 users:(("server",pid=42895,fd=7))
+0.0.0.0:443 users:(("nginx",pid=36363,fd=6),("nginx",pid=825,fd=6))
+127.0.0.1:3001 users:(("docker-proxy",pid=36614,fd=8))
+127.0.0.1:9093 users:(("docker-proxy",pid=37428,fd=8))
+127.0.0.1:9090 users:(("docker-proxy",pid=37474,fd=8))
+127.0.0.1:9100 users:(("docker-proxy",pid=1813,fd=8))
+127.0.0.1:3100 users:(("docker-proxy",pid=36702,fd=8))
+127.0.0.1:5432 users:(("postgres",pid=28748,fd=7))
+[::]:80 users:(("nginx",pid=36363,fd=8),("nginx",pid=825,fd=8))
+[::]:443 users:(("nginx",pid=36363,fd=5),("nginx",pid=825,fd=5))
+[::1]:5432 users:(("postgres",pid=28748,fd=6))
+---
+Status: active
+
+To                         Action      From
+--                         ------      ----
+Nginx Full                 ALLOW       Anywhere                  
+24700/tcp                  ALLOW       Anywhere                  
+5001/tcp                   ALLOW       172.16.0.0/12              # Docker scrape demo-api
+8081/tcp                   ALLOW       172.16.0.0/12              # Docker scrape notes metrics
+Nginx Full (v6)            ALLOW       Anywhere (v6)             
+24700/tcp (v6)             ALLOW       Anywhere (v6)             
+
+---
+lrwxrwxrwx 1 root root  24 Dec 27 22:16 current -> releases/20261227-221611
+-rw------- 1 root root 161 Dec 27 21:45 .env
+20261227-215103
+20261227-220135
+20261227-220656
+20261227-221417
+20261227-221611
+---
+# Backup DB notes hang ngay luc 02:30 (gio VN) - dump + gui Telegram (offsite)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 2 * * * root /usr/local/bin/notes-backup >> /var/log/notes-backup.log 2>&1
+---
+total 16
+drwx------ 2 root root  114 Dec 27 21:51 .
+drwxr-xr-x 3 root root 4096 Dec 27 21:51 ..
+-rw------- 1 root root 1932 Dec 27 21:51 notes-20261227-215127.sql.gz
+-rw------- 1 root root 1933 Dec 27 21:51 notes-20261227-215136.sql.gz
+-rw------- 1 root root 1937 Dec 27 21:51 notes-20261227-215147.sql.gz
+---
+promtail Up 35 minutes
+grafana Up 35 minutes
+loki Up 35 minutes
+prometheus Up 35 minutes
+alertmanager Up 35 minutes
+node-exporter Up 21 hours
+
+EXIT: 0
