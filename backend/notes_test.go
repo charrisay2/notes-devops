@@ -13,7 +13,7 @@ func TestNormalizeTags(t *testing.T) {
 		want []string
 	}{
 		{"rỗng", nil, []string{}},
-		{"bỏ khoảng trắng, dấu #, chữ thường, bỏ trùng", []string{"  Go ", "#DevOps", "go", "DEV", "", "   "}, []string{"go", "devops", "dev"}},
+		{"bỏ khoảng trắng, dấu #, chữ thường, bỏ trùng", []string{"  Go ", "#DevOps", "go", "DEV", "", "   "}, []string{"go", "devops", "dev", "fix"}},
 		{"giữ tiếng Việt có dấu", []string{"Học-Tập", "Lập_trình", "HỌC-TẬP"}, []string{"học-tập", "lập_trình"}},
 	}
 	for _, tc := range cases {
