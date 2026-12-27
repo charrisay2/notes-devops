@@ -103,23 +103,31 @@ jobs:
             echo "Deploy OK: $TS"
 
       # ---------- 5. Thông báo Telegram (đúng 1 tin mỗi lần deploy) ----------
+      # Dùng biến môi trường + --data-urlencode để commit message có dấu nháy kép / ký tự đặc biệt
+      # vẫn gửi an toàn (không bị shell cắt, không lỗi parse Markdown). Token lấy từ GitHub Secrets.
       - name: Telegram — deploy thành công
         if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d parse_mode=Markdown \
-            --data-urlencode text="✅ *notes-api deploy THÀNH CÔNG*
-          👤 ${{ github.actor }}
-          📝 ${{ github.event.head_commit.message }}
-          🔗 https://notes.congsinhvieen.id.vn"
+          TEXT=$(printf '✅ notes-api deploy THÀNH CÔNG\n👤 %s\n📝 %s\n🔗 https://notes.congsinhvieen.id.vn' "$ACTOR" "$COMMIT_MSG")
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode text="$TEXT" > /dev/null
 
       - name: Telegram — deploy thất bại
         if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \
-            --data-urlencode text="❌ notes-api deploy THẤT BẠI!
-          👤 ${{ github.actor }}
-          📝 ${{ github.event.head_commit.message }}
-          🔍 Xem log: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TEXT=$(printf '❌ notes-api deploy THẤT BẠI!\n👤 %s\n📝 %s\n🔍 Xem log: %s' "$ACTOR" "$COMMIT_MSG" "$RUN_URL")
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode text="$TEXT" > /dev/null
