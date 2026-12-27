@@ -522,7 +522,7 @@ function NotesApp() {
               <IconBook />
             </span>
             <div>
-              <h1>Sổ tay ghi chú</h1>
+              <h1>Sổ tay ghi chú v2</h1>
               <p>Ghi lại điều quan trọng — đồng bộ trên mọi thiết bị</p>
             </div>
           </div>
@@ -663,7 +663,7 @@ function NotesApp() {
         )}
 
         <footer className="page-foot">
-          <span>Sổ tay ghi chú · Go + PostgreSQL + React</span>
+          <span>Sổ tay ghi chú v2 · Go + PostgreSQL + React</span>
           <span className="dot">·</span>
           <span>{notes.length} ghi chú đang hiển thị</span>
         </footer>
