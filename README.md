@@ -1,11 +1,11 @@
-# Sổ tay ghi chú — Đồ án DevOps cuối khoá
+  # Sổ tay ghi chú — Đồ án DevOps cuối khoá
 
 Ứng dụng ghi chú full-stack (Go + PostgreSQL + React), được deploy thật lên VPS, tự động hoá CI/CD bằng GitHub Actions, thông báo Telegram và giám sát – cảnh báo bằng Prometheus / Alertmanager / Grafana / Loki.
 
 | | |
 |---|---|
 | 🌐 Website (HTTPS) | https://notes.congsinhvieen.id.vn |
-| 📊 Grafana (Viewer) | https://grafana.congsinhvieen.id.vn — tài khoản `giangvien` / `Viewer@Notes2026` |
+| 📊 Grafana (Viewer) | https://grafana.congsinhvieen.id.vn — tài khoản `giangvien` / `Viewer@Notes2026` · dashboard: https://grafana.congsinhvieen.id.vn/d/notes-overview (đăng nhập xong vào thẳng dashboard) |
 | 💻 Source code | https://github.com/charrisay2/notes-devops |
 | 🖥️ VPS | `103.57.222.117` — Ubuntu 24.04, 1 vCPU / 2 GB RAM, SSH port `24700` |
 | 🎬 Video demo | `demo-capstone-notes.mp4` (7:33, thuyết minh tiếng Việt) |
@@ -187,6 +187,7 @@ cd backend && go test -v ./...
 ### 9.2 Grafana
 
 - URL: https://grafana.congsinhvieen.id.vn (HTTPS qua Nginx, `GF_SERVER_ROOT_URL`, cookie `Secure`, tắt đăng ký tự do).
+- Dashboard trực tiếp: **https://grafana.congsinhvieen.id.vn/d/notes-overview** — đã đặt làm dashboard trang chủ của tổ chức (`PUT /api/org/preferences` → `homeDashboardUID: notes-overview`), nên đăng nhập xong là vào thẳng dashboard. Hoặc menu **Dashboards → Sổ tay ghi chú — Vận hành (Notes DevOps)**.
 - Datasource: Prometheus (`http://prometheus:9090`) và Loki (`http://loki:3100`).
 - Dashboard **"Sổ tay ghi chú — Vận hành (Notes DevOps)"** (`uid: notes-overview`, 18 panel):
   - Hàng chỉ số: Notes API up (UP/DOWN), Tổng ghi chú, Request/giây, Độ trễ p95, Tỷ lệ lỗi 5xx, Uptime 24h.
